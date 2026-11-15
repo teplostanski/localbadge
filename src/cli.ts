@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
 import pkg from '../package.json' with { type: 'json' }

@@ -14,7 +14,8 @@
     "url": "https://github.com/localbadge/issues"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "scripts": {
     "build": "tsdown",
@@ -28,7 +29,9 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "smoke": "node scripts/package-smoke.mjs",
+    "check:ci": "pnpm lint && pnpm typecheck && pnpm exec vitest run && pnpm build && pnpm smoke"
   },
   "peerDependencies": {
     "@vitest/coverage-v8": ">=5.1.0",
@@ -63,5 +66,9 @@
       "import": "./dist/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

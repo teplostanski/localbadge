@@ -77,3 +77,12 @@ await generateBadge(options)
 ```
 
 Only need the number? Use `getCoveragePercent()` from `localbadge`.
+
+## Agent skills
+
+The npm package includes skills for configuring coverage badges and integrating
+badge generation into CI under `skills/`. Both work from the installed package
+without downloading additional instructions.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for CI checks, trusted publishing setup,
+and the dependency update schedule.
