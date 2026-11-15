@@ -5,13 +5,13 @@
   "description": "Generate coverage badges in your repo. No external services.",
   "author": "Teplostanski Igor <hi@teplostanski.me> (https://teplostanski.me)",
   "license": "MIT",
-  "homepage": "https://github.com/localbadge#readme",
+  "homepage": "https://github.com/teplostanski/localbadge#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/localbadge.git"
+    "url": "git+https://github.com/teplostanski/localbadge.git"
   },
   "bugs": {
-    "url": "https://github.com/localbadge/issues"
+    "url": "https://github.com/teplostanski/localbadge/issues"
   },
   "files": [
     "dist",
