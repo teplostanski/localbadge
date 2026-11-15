@@ -1,0 +1,67 @@
+{
+  "name": "localbadge",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Generate coverage badges in your repo. No external services.",
+  "author": "Teplostanski Igor <hi@teplostanski.me> (https://teplostanski.me)",
+  "license": "MIT",
+  "homepage": "https://github.com/localbadge#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/localbadge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/localbadge/issues"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run build",
+    "prepack": "pnpm typecheck && pnpm build",
+    "check": "pnpm lint && pnpm typecheck",
+    "check:fix": "pnpm lint:fix && pnpm typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "prepare": "husky"
+  },
+  "peerDependencies": {
+    "@vitest/coverage-v8": ">=5.1.0",
+    "vitest": ">=5.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.7",
+    "@teplostanski/biome-config": "^2.0.3",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/istanbul-lib-coverage": "^2.1.0",
+    "husky": "^9.1.7",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "badge-maker": "^6.0.0",
+    "boxen": "^9.0.0",
+    "citty": "^0.2.2",
+    "defu": "^6.1.7",
+    "picocolors": "^1.1.1",
+    "unconfig": "^7.5.0"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "bin": {
+    "localbadge": "dist/localbadge.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  }
+}
