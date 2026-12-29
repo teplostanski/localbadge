@@ -1,0 +1,5 @@
+{
+  "entryKind": "json",
+  "enabled": true,
+  "items": ["one", "two"]
+}

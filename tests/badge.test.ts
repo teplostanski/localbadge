@@ -1,11 +1,14 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, expect, test, vi } from 'vitest'
-import { defaultOptions } from '../src/config'
-import { generateBadge } from '../src/coverage/badge'
+import { generateBundleSizeBadges } from '../src/bundle-size/badge'
+import { measureEntrySize } from '../src/bundle-size/entry-size'
+import { defaultOptions, defineConfig, resolveOptions } from '../src/config'
+import { generateCoverageBadge } from '../src/coverage/badge'
 import { getCoveragePercent } from '../src/coverage/coverage'
 
+vi.mock('../src/bundle-size/entry-size', () => ({ measureEntrySize: vi.fn() }))
 vi.mock('../src/coverage/coverage', () => ({ getCoveragePercent: vi.fn() }))
 const directories: string[] = []
 
@@ -26,9 +29,10 @@ test('dry-run calculates coverage and reports destination without creating direc
   options.coverage = { ...options.coverage, outputDir: 'badges' }
   vi.mocked(getCoveragePercent).mockResolvedValue(87.9)
   const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-  await generateBadge(options, { dryRun: true })
+  await generateCoverageBadge(options, { dryRun: true })
   expect(getCoveragePercent).toHaveBeenCalledWith(options.cwd)
-  expect(log.mock.calls.flat().join(' ')).toContain('87%')
+  expect(log.mock.calls.flat().join(' ')).toContain('Coverage Badge')
+  expect(log.mock.calls.flat().join(' ')).toContain('Coverage: 87%')
   expect(log.mock.calls.flat().join(' ')).toContain(
     join(options.cwd, 'badges', 'coverage-badge.svg'),
   )
@@ -41,16 +45,16 @@ test('dry-run preserves an existing badge and normal execution writes an SVG', a
   await writeFile(badge, 'existing badge')
   vi.mocked(getCoveragePercent).mockResolvedValue(95)
   vi.spyOn(console, 'log').mockImplementation(() => {})
-  await generateBadge(options, { dryRun: true })
+  await generateCoverageBadge(options, { dryRun: true })
   expect(await readFile(badge, 'utf8')).toBe('existing badge')
-  await generateBadge(options)
+  await generateCoverageBadge(options)
   expect(await readFile(badge, 'utf8')).toContain('<svg')
 })
 
 test('dry-run propagates coverage errors without writing a badge', async () => {
   const options = await fixture()
   vi.mocked(getCoveragePercent).mockRejectedValue(new Error('coverage failed'))
-  await expect(generateBadge(options, { dryRun: true })).rejects.toThrow('coverage failed')
+  await expect(generateCoverageBadge(options, { dryRun: true })).rejects.toThrow('coverage failed')
   expect(await readdir(options.cwd)).toEqual([])
 })
 
@@ -88,14 +92,68 @@ test.each([
     }
     vi.mocked(getCoveragePercent).mockResolvedValue(90)
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    await generateBadge(options, { dryRun: true })
+    await generateCoverageBadge(options, { dryRun: true })
     expect(getCoveragePercent).toHaveBeenCalledWith(join(root, expectedCwd))
     expect(log.mock.calls.flat().join(' ')).toContain(
       join(root, expectedCwd, expectedOutputDir, 'coverage-badge.svg'),
     )
-    await generateBadge(options)
+    await generateCoverageBadge(options)
     expect(
       await readFile(join(root, expectedCwd, expectedOutputDir, 'coverage-badge.svg'), 'utf8'),
     ).toContain('<svg')
   },
 )
+
+test('writes bundle badges with individual names and inherited styles', async () => {
+  const { cwd } = await fixture()
+  const options = await resolveOptions(
+    defineConfig({
+      cwd,
+      silentMode: true,
+      bundleSize: {
+        entry: { main: './main.ts', 'my utils': './utils.ts' },
+        badge: { color: 'green', style: 'flat-square' },
+        main: { label: 'core', color: 'blue', fileName: 'core-size' },
+      },
+    }),
+  )
+  vi.mocked(measureEntrySize).mockResolvedValue(1000)
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  await generateBundleSizeBadges(options)
+  expect(log).not.toHaveBeenCalled()
+  expect((await readdir(cwd)).sort()).toEqual(['core-size.svg', 'my utils.svg'])
+  expect(await readFile(join(cwd, 'core-size.svg'), 'utf8')).toContain('core')
+  expect(await readFile(join(cwd, 'my utils.svg'), 'utf8')).toContain('my utils')
+  expect(vi.mocked(measureEntrySize).mock.calls).toEqual([
+    [resolve(cwd, './main.ts'), 'esbuild', 'gzip'],
+    [resolve(cwd, './utils.ts'), 'esbuild', 'gzip'],
+  ])
+})
+
+test('uses entry keys as HTML and Markdown alt text despite a custom label', async () => {
+  const { cwd } = await fixture()
+  const options = await resolveOptions(
+    defineConfig({
+      cwd,
+      noColor: true,
+      bundleSize: {
+        entry: { main: './main.ts', utils: './utils.ts' },
+        main: { label: 'custom label', fileName: 'custom-file' },
+      },
+    }),
+  )
+  vi.mocked(measureEntrySize).mockResolvedValue(1000)
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  await generateBundleSizeBadges(options, { dryRun: true })
+  expect(log.mock.calls.filter(([message]) => String(message).trim())).toHaveLength(1)
+  const output = log.mock.calls.flat().join(' ')
+  expect(output).toContain('Bundle Size Badges')
+  expect(output).toContain('main: 1 kB (gzip)')
+  expect(output).toContain('utils: 1 kB (gzip)')
+  expect(output).toContain('![utils](utils.svg)')
+  expect(output).toContain('Dry run: badge would be written to:')
+  expect(await readdir(cwd)).toEqual([])
+  expect(output).toContain('![main](custom-file.svg)')
+  expect(output).toContain('alt="main"')
+  expect(output).not.toContain('alt="custom label"')
+})

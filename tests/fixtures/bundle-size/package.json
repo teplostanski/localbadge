@@ -1,0 +1,17 @@
+{
+  "name": "localbadge-bundle-size-fixture",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./entries/javascript.js",
+    "./typescript": "./entries/typescript.ts",
+    "./styles.css": "./entries/styles.css",
+    "./config.json": "./entries/config.json",
+    "./message.txt": "./entries/message.txt",
+    "./file-asset": "./entries/file-asset.js",
+    "./dataurl-asset": "./entries/dataurl-asset.js",
+    "./copy-asset": "./entries/copy-asset.js",
+    "./base64-asset": "./entries/base64-asset.js",
+    "./binary-asset": "./entries/binary-asset.js"
+  }
+}

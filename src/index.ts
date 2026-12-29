@@ -1,4 +1,14 @@
 export { defaultOptions, defineConfig, resolveOptions, resolveOptionsWithSources } from './config'
-export { generateBadge } from './coverage/badge'
+export { generateCoverageBadge } from './coverage/badge'
 export { getCoveragePercent } from './coverage/coverage'
-export type { Options, ResolvedOptions } from './types'
+export type {
+  BadgeOptions,
+  BundleSizeBundler,
+  BundleSizeCompression,
+  BundleSizeEntryOptions,
+  BundleSizeOptions,
+  BundleSizePlatform,
+  EntryBadgeOptions,
+  ResolvedOptions,
+  UserOptions,
+} from './types'

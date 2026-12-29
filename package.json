@@ -1,8 +1,8 @@
 {
   "name": "localbadge",
   "type": "module",
-  "version": "0.1.0",
-  "description": "Generate coverage badges in your repo. No external services.",
+  "version": "0.2.0-beta.0",
+  "description": "Generate dynamic project badges locally.",
   "author": "Teplostanski Igor <hi@teplostanski.me> (https://teplostanski.me)",
   "license": "MIT",
   "homepage": "https://github.com/teplostanski/localbadge#readme",
@@ -38,25 +38,30 @@
     "vitest": ">=5.1.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.7",
+    "@biomejs/biome": "^2.6.9",
     "@teplostanski/biome-config": "^2.0.3",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
-    "@vitest/istanbul-lib-coverage": "^2.1.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/istanbul-lib-coverage": "^2.1.1",
     "husky": "^9.1.7",
     "tsdown": "^0.23.7",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-commonjs": "^29.0.3",
     "badge-maker": "^6.0.0",
     "boxen": "^9.0.0",
     "citty": "^0.2.2",
     "defu": "^6.1.7",
+    "esbuild": "^0.28.2",
     "picocolors": "^1.1.1",
+    "rolldown": "^1.2.7",
+    "rollup": "^4.63.1",
     "unconfig": "^7.5.0"
   },
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.23.0",
   "bin": {
     "localbadge": "dist/localbadge.js"
   },

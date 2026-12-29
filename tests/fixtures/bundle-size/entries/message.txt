@@ -1,0 +1,1 @@
+This is a text entry point fixture for esbuild's text loader.

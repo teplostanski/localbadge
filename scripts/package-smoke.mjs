@@ -35,7 +35,12 @@ try {
   // Reuse installed dependencies while loading the actual packed package.
   await symlink(join(root, 'node_modules'), join(installed, 'node_modules'), 'dir')
   const api = await import(pathToFileURL(join(installed, 'dist/index.js')).href)
-  for (const name of ['defineConfig', 'resolveOptions', 'generateBadge', 'getCoveragePercent']) {
+  for (const name of [
+    'defineConfig',
+    'resolveOptions',
+    'generateCoverageBadge',
+    'getCoveragePercent',
+  ]) {
     assert.equal(typeof api[name], 'function', `Missing API export: ${name}`)
   }
   const cli = join(installed, 'dist/localbadge.js')
