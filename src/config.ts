@@ -43,6 +43,7 @@ export const defineConfig = <const Entry extends Record<string, string>>(
 }
 
 type ConfigSourceInfo = { source: string; values: UserOptions | ConfigOverrides }
+export type ResolvedSetting = { setting: string; value: unknown; source: string }
 
 export const resolveOptionsWithSources = async (overrides: ConfigOverrides = {}) => {
   const files = new Map<string, UserOptions>()
@@ -126,7 +127,7 @@ export const resolveOptionsWithSources = async (overrides: ConfigOverrides = {})
     { source: 'default', values: runtimeDefaults },
   ]
 
-  const resolvedSettings: { setting: string; value: unknown; source: string }[] = []
+  const resolvedSettings: ResolvedSetting[] = []
 
   const getConfigValueAtPath = (values: unknown, pathParts: string[]): unknown => {
     let value = values

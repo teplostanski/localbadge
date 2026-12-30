@@ -89,16 +89,24 @@ export type ResolvedOptions = {
   cwd: string
   outputDir: string
   badge?: BadgeOptions
-  coverage: DeepRequired<SharedOptions> & {
-    fileName?: string
+  coverage: {
+    cwd: string
+    outputDir: string
+    silentMode: boolean
+    noColor: boolean
+    fileName: string
     badge: DeepRequired<BadgeOptions>
   }
-  bundleSize: SharedOptions & {
+  bundleSize: {
+    cwd: string
+    outputDir: string
+    silentMode: boolean
+    noColor: boolean
     entry: Record<string, string>
     bundler: BundleSizeBundler
     compression: BundleSizeCompression
     platform: BundleSizePlatform
-    badge: BundleSizeBadgeOptions
+    badge: DeepRequired<BundleSizeBadgeOptions>
     [key: string]: unknown
   }
 }

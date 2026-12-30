@@ -49,8 +49,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-commonjs": "^29.0.3",
+    "@rollup/plugin-node-resolve": "^16.0.3",
     "badge-maker": "^6.0.0",
     "boxen": "^9.0.0",
     "citty": "^0.2.2",

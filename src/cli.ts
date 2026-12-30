@@ -1,12 +1,30 @@
 #!/usr/bin/env node
-import { resolve } from 'node:path'
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
 import pkg from '../package.json' with { type: 'json' }
-import { measureEntrySize } from './bundle-size/entry-size'
-import { defaultOptions, resolveOptionsWithSources } from './config'
+import { generateBundleSizeBadges } from './bundle-size/badge'
+import { defaultOptions, type ResolvedSetting, resolveOptionsWithSources } from './config'
 import { generateCoverageBadge } from './coverage/badge'
-import type { CliOverrides, ResolvedBundleSizeEntryOptions } from './types'
+import type { CliOverrides, ResolvedOptions } from './types'
+
+const debugOptions = ['sources', 'resolved', 'all'] as const
+type Debug = (typeof debugOptions)[number]
+
+const printDebugConfig = (
+  mode: Debug | undefined,
+  options: ResolvedOptions,
+  resolvedSettings: ResolvedSetting[],
+) => {
+  if (mode === 'sources' || mode === 'all') {
+    console.log('Config sources:')
+    console.table(resolvedSettings)
+  }
+
+  if (mode === 'resolved' || mode === 'all') {
+    console.log('Resolved config:')
+    console.dir(options, { depth: null, colors: true })
+  }
+}
 
 const coverage = defineCommand({
   meta: { name: 'coverage', description: 'coverage command', alias: 'cov' },
@@ -20,14 +38,15 @@ const coverage = defineCommand({
       type: 'boolean',
       description: `Suppress output ${pc.dim(`(Default: ${defaultOptions.coverage.silentMode})`)}`,
     },
-    'no-color': {
+    color: {
       type: 'boolean',
-      description: `Disable cli output colors ${pc.dim(`(Default: ${defaultOptions.coverage.noColor})`)}`,
+      description: 'Enable cli output colors',
+      default: true,
     },
     'debug-config': {
       type: 'enum',
       description: 'Select debug config output',
-      options: ['sources', 'resolved', 'all'],
+      options: [...debugOptions],
     },
     'dry-run': {
       type: 'boolean',
@@ -39,24 +58,16 @@ const coverage = defineCommand({
       cwd: args.cwd,
       coverage: {
         silentMode: args.silent,
-        noColor: args['no-color'],
+        noColor: !args.color,
       },
     }
 
     try {
       const { options, resolvedSettings } = await resolveOptionsWithSources(overrides)
-            const mode = args['debug-config']
 
-      if (mode === 'sources' || mode === 'all') {
-        console.log('Config sources:')
-        console.table(resolvedSettings)
-      }
+      const mode = args['debug-config']
+      printDebugConfig(mode, options, resolvedSettings)
 
-      if (mode === 'resolved' || mode === 'all') {
-        console.log('Resolved config:')
-        console.dir(options, { depth: null, colors: true })
-      }
-      
       await generateCoverageBadge(options, { dryRun: args['dry-run'] })
     } catch (error) {
       console.error(pc.red(`Error: ${(error as Error).message}`))
@@ -77,14 +88,15 @@ const size = defineCommand({
       type: 'boolean',
       description: `Suppress localbadge output ${pc.dim(`(Default: ${defaultOptions.bundleSize.silentMode})`)}`,
     },
-    'no-color': {
+    color: {
       type: 'boolean',
-      description: `Disable cli output colors ${pc.dim(`(Default: ${defaultOptions.bundleSize.noColor})`)}`,
+      description: 'Enable cli output colors',
+      default: true,
     },
     'debug-config': {
       type: 'enum',
       description: 'Select debug config output',
-      options: ['sources', 'resolved', 'all'],
+      options: [...debugOptions],
     },
     'dry-run': {
       type: 'boolean',
@@ -96,35 +108,17 @@ const size = defineCommand({
       cwd: args.cwd,
       bundleSize: {
         silentMode: args.silent,
-        noColor: args['no-color'],
+        noColor: !args.color,
       },
     }
 
     try {
       const { options, resolvedSettings } = await resolveOptionsWithSources(overrides)
+
       const mode = args['debug-config']
+      printDebugConfig(mode, options, resolvedSettings)
 
-      if (mode === 'sources' || mode === 'all') {
-        console.log('Config sources:')
-        console.table(resolvedSettings)
-      }
-
-      if (mode === 'resolved' || mode === 'all') {
-        console.log('Resolved config:')
-        console.dir(options, { depth: null, colors: true })
-      }
-
-      const workingDirectory = options.bundleSize.cwd || options.cwd || process.cwd()
-      for (const [name, entry] of Object.entries(options.bundleSize.entry)) {
-        console.log(`Entry ${name}: ${entry}`)
-        const entryOptions = options.bundleSize[name] as ResolvedBundleSizeEntryOptions
-
-        await measureEntrySize(
-          resolve(workingDirectory, entry),
-          entryOptions.bundler,
-          entryOptions.compression,
-        )
-      }
+      await generateBundleSizeBadges(options, { dryRun: args['dry-run'] })
     } catch (error) {
       console.error(pc.red(`Error: ${(error as Error).message}`))
       process.exit(1)
