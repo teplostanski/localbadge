@@ -1,4 +1,6 @@
-export default {
+import { defineConfig } from '../../../src'
+
+export default defineConfig({
   bundleSize: {
     entry: {
       javascript: './entries/javascript.js',
@@ -7,5 +9,8 @@ export default {
       config: './entries/config.json',
       message: './entries/message.txt',
     },
+    javascript: {
+      bundler: 'esbuild',
+    },
   },
-}
+})
