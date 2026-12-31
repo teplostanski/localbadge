@@ -25,7 +25,7 @@ try {
     'dist/index.js',
     'dist/index.d.ts',
     'dist/localbadge.js',
-    'skills/localbadge-coverage/SKILL.md',
+    'skills/localbadge/SKILL.md',
     'skills/localbadge-ci/SKILL.md',
   ]) {
     assert.ok(files.has(required), `Missing package file: ${required}`)
