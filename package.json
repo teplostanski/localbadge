@@ -56,6 +56,7 @@
     "citty": "^0.2.2",
     "defu": "^6.1.7",
     "esbuild": "^0.28.2",
+    "lightningcss": "^1.33.0",
     "picocolors": "^1.1.1",
     "rolldown": "^1.2.7",
     "rollup": "^4.63.1",

@@ -1,6 +1,6 @@
 ---
 name: localbadge-ci
-description: Integrate localbadge coverage badge generation into GitHub Actions or other CI. Use when replacing hosted coverage badge services or deciding how to persist a generated SVG; use localbadge-coverage for styling and API configuration.
+description: Integrate localbadge coverage badge generation into GitHub Actions or other CI. Use when replacing hosted coverage badge services or deciding how to persist a generated SVG; use localbadge for badge configuration.
 ---
 
 # Coverage badges in CI
@@ -12,7 +12,7 @@ editing. Use its existing installation and Node setup. Vitest and
 After dependency installation, run:
 
 ```sh
-pnpm exec localbadge coverage --output-dir .github/badges --file-name coverage
+pnpm exec localbadge coverage
 ```
 
 This command already runs the tests with coverage. Avoid adding another identical

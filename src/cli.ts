@@ -119,6 +119,12 @@ const size = defineCommand({
       printDebugConfig(mode, options, resolvedSettings)
 
       await generateBundleSizeBadges(options, { dryRun: args['dry-run'] })
+
+      //for (const [entryName, entryPath] of Object.entries(options.bundleSize.entry)) {
+      //  const entry = options.bundleSize[entryName] as ResolvedBundleSizeEntryOptions
+      //  const absoluteEntryPath = resolve(options.bundleSize.cwd, entryPath)
+      //  await bundleEntry(absoluteEntryPath, entry.bundler, entry.platform)
+      //}
     } catch (error) {
       console.error(pc.red(`Error: ${(error as Error).message}`))
       process.exit(1)
